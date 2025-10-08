@@ -45,6 +45,34 @@
 
 }
 
+#let etymology_context_item(item) = {
+    let formatted_text = if item.format == "italic" {
+        emph(item.text)
+    } else if item.format == "bold" {
+        strong(item.text)
+    } else {
+        item.text
+    }
+    
+    if item.lang.at(0) == "syc" {
+        syc(formatted_text)
+    } else {
+        formatted_text
+    }
+}
+
+#let etymology_context(ctx) = [
+    
+    #for item in ctx.text.items [#etymology_context_item(item)]
+]
+
+#let etymology_contexts(etymology_contexts) = [
+    #for ctx in etymology_contexts [
+        #etymology_context(ctx)
+        
+    ]
+]
+
 #let contributor(name, contribution) = [
     #name (#contribution)
 ]
@@ -58,13 +86,20 @@
     #sedra_id(data.metadata.sedra_id)
     #basic_language_data(data.basic_language_data)
     #render_senses(data.senses)
+    #etymology_contexts(data.etymology_contexts)
     #data.metadata.comment
 
     #for contr in data.metadata.contributors [
         #contributor(contr.name, contr.contribution)
     ]
 ]
+#set text(lang: "en")
+#set par(justify: true)
 
-#for item in json("test.json") [
-    #entry(item)
+#block(height: auto)[
+    #columns(2, gutter: 1.5em)[
+        #for item in json("test.json") [
+            #entry(item)
+        ]
+    ]
 ]
